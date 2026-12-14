@@ -1,69 +1,94 @@
 # Gestione biblioteca scolastica
 
-Progetto web per registrare i prestiti di una biblioteca scolastica e interrogare il relativo database MySQL.
+Sito web PHP/MySQL per consultare il catalogo di una biblioteca scolastica, registrare prestiti e restituzioni e visualizzare statistiche.
 
-## Funzionalità
+## Pagine del sito
 
-La pagina `prestito.php` permette di registrare un nuovo prestito inserendo il codice inventario della copia e selezionando l'utente.
+- `index.php` — home con numeri principali e ultimi prestiti.
+- `libri.php` — catalogo ricercabile per titolo, autore, ISBN o genere, con copie disponibili.
+- `prestito.php` — registrazione di un nuovo prestito.
+- `prestiti.php` — prestiti attivi, scaduti e restituiti, con pulsante di restituzione.
+- `statistiche.php` — libri più prestati, media per classe e prestiti scaduti.
+- `login.php` / `logout.php` — accesso amministratore facoltativo per proteggere prestiti e restituzioni.
 
-Prima di registrare il prestito, il programma verifica che:
+## Regole dei prestiti
+
+Prima di registrare un prestito, il programma verifica che:
 
 - la copia esista e sia disponibile;
 - l'utente non abbia prestiti scaduti e non restituiti;
 - l'utente non abbia già raggiunto il limite di tre prestiti attivi.
 
-Se i controlli sono superati, il prestito viene registrato con scadenza dopo 30 giorni e lo stato della copia viene aggiornato a `prestito`. Le operazioni sono eseguite all'interno di una transazione.
+Se i controlli sono superati, il prestito viene registrato con scadenza dopo 30 giorni e lo stato della copia viene aggiornato a `prestito`. Registrazione e restituzione sono eseguite dentro transazioni.
+
+## Struttura del progetto
+
+```text
+gestione-biblioteca-scolastica/
+├── index.php
+├── libri.php
+├── prestito.php
+├── prestiti.php
+├── restituisci.php
+├── statistiche.php
+├── login.php
+├── logout.php
+├── config.example.php
+├── .htaccess
+├── .gitignore
+├── assets/
+│   ├── style.css
+│   └── app.js
+├── includes/
+│   ├── auth.php
+│   ├── db.php
+│   └── layout.php
+└── database/
+    ├── schema.sql
+    ├── dati-esempio.sql
+    └── query_biblioteca.sql
+```
 
 ## Database
 
-Il file [`database/schema.sql`](database/schema.sql) crea le tabelle del database:
+`database/schema.sql` crea le tabelle `autore`, `libro`, `scrive`, `copia`, `utente` e `prestito`, con chiavi primarie, chiavi esterne e vincoli.
 
-- `autore`
-- `libro`
-- `scrive`
-- `copia`
-- `utente`
-- `prestito`
+`database/dati-esempio.sql` inserisce libri, copie, utenti finti e tre prestiti di prova: uno attivo, uno scaduto e uno restituito.
 
-Lo schema definisce chiavi primarie, chiavi esterne, vincoli `CHECK`, valori obbligatori e stato delle copie.
-
-## Query SQL
-
-Il file [`database/query_biblioteca.sql`](database/query_biblioteca.sql) contiene query per:
+`database/query_biblioteca.sql` contiene query per:
 
 1. elencare i libri di un autore e contare le copie disponibili;
 2. individuare i prestiti scaduti e non ancora restituiti, con i giorni di ritardo;
 3. trovare i cinque libri più prestati nell'anno scolastico 2026/27;
 4. calcolare la media dei prestiti per studente, suddivisa per classe.
 
-## Struttura del progetto
+## Pubblicazione gratuita su InfinityFree
 
-```text
-gestione-biblioteca-scolastica/
-├── prestito.php
-├── README.md
-└── database/
-    ├── schema.sql
-    └── query_biblioteca.sql
+GitHub Pages non può eseguire PHP e MySQL: il repository contiene il codice, mentre il sito funzionante va pubblicato su un hosting PHP/MySQL come InfinityFree.
+
+1. Crea un account InfinityFree e un sottodominio gratuito.
+2. Nel pannello InfinityFree crea un database MySQL e annota host, nome database, utente e password.
+3. Apri phpMyAdmin, seleziona il database appena creato e importa prima `database/schema.sql`, poi `database/dati-esempio.sql`.
+4. Copia `config.example.php` con il nome `config.php`.
+5. In `config.php` inserisci host, nome database, utente e password forniti da InfinityFree.
+6. Carica nella cartella `htdocs` tutti i file e le cartelle del progetto, compreso il nuovo `config.php`. La cartella `database` può restare nel repository; non è necessario caricarla sul sito.
+7. Apri l'indirizzo del sottodominio: deve comparire la home della biblioteca.
+
+Non caricare mai `config.php` su GitHub: contiene la password del database. Il file `.gitignore` serve proprio a escluderlo.
+
+## Protezione delle operazioni
+
+In `config.php` è possibile impostare `ADMIN_PASSWORD_HASH`. Se è valorizzato, registrazione dei prestiti e restituzioni richiedono la password amministratore. Se resta vuoto, il sito funziona in modalità dimostrativa e chiunque può usare quelle operazioni: in quel caso vanno usati solo dati finti.
+
+Per generare l'hash si può usare PHP:
+
+```php
+echo password_hash('la-tua-password', PASSWORD_DEFAULT);
 ```
 
-## Tecnologie utilizzate
+## Uso in locale
 
-- PHP con PDO
-- HTML
-- SQL
-- MySQL
-
-## Requisiti
-
-Per eseguire il progetto servono:
-
-- un server web con PHP, per esempio Apache tramite XAMPP;
-- un database MySQL chiamato `biblioteca`.
-
-Dopo aver creato e selezionato il database `biblioteca`, importare prima `database/schema.sql` per creare le tabelle. Le query in `database/query_biblioteca.sql` possono essere eseguite successivamente, dopo aver inserito i dati.
-
-La connessione presente in `prestito.php` è configurata per un ambiente locale:
+Servono un server web con PHP, per esempio XAMPP, e un database MySQL chiamato `biblioteca`. Senza `config.php`, il progetto usa i valori locali predefiniti:
 
 ```text
 Host: localhost
@@ -72,4 +97,11 @@ Utente: root
 Password: vuota
 ```
 
-Prima di pubblicare o utilizzare il progetto in un ambiente reale, modificare le credenziali e non inserire password reali nel repository GitHub.
+Dopo aver creato e selezionato il database `biblioteca`, importare `database/schema.sql` e, se si vuole provare subito il sito, `database/dati-esempio.sql`.
+
+## Tecnologie utilizzate
+
+- PHP con PDO
+- HTML e CSS
+- JavaScript
+- SQL e MySQL
