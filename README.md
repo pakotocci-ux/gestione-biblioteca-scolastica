@@ -105,3 +105,7 @@ Dopo aver creato e selezionato il database `biblioteca`, importare `database/sch
 - HTML e CSS
 - JavaScript
 - SQL e MySQL
+
+## Copyright e utilizzo
+
+© 2026 Pasquale Tocci. Tutti i diritti riservati. Il codice è pubblicato esclusivamente per consultazione e presentazione del portfolio; copia, modifica, distribuzione e riutilizzo richiedono autorizzazione scritta. Vedi il file LICENSE.
